@@ -168,9 +168,9 @@ Please use [GitHub issues](https://github.com/iobroker-community-adapters/ioBrok
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
-- (Schimi1983) README: how to let the Discovery adapter find the OpenDTU (mDNS) [#422]
 -->
 ### **WORK IN PROGRESS**
+- (Schimi1983) README: how to let the Discovery adapter find the OpenDTU (mDNS) [#422]
 - (Schimi1983) Translations of the settings page moved to the short file format, obsolete workflow file removed (repository checker #413)
 
 ### 4.1.1 (2026-11-04)
