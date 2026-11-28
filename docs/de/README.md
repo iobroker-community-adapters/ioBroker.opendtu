@@ -28,6 +28,12 @@ Der Adapter holt die Werte deiner OpenDTU live in den ioBroker:
 
 Fertig. Protokoll (HTTP) und Port (80) muss man nur selten ändern – sie sind im Expertenmodus des Admins sichtbar.
 
+### OpenDTU automatisch finden lassen
+
+Der **Discovery**-Adapter von ioBroker kann deine OpenDTU finden und die Instanz mit eingetragener Adresse anlegen. Dafür in der OpenDTU einmal mDNS einschalten: *Einstellungen → Netzwerk → mDNS-Einstellungen → mDNS aktivieren*, dann speichern.
+
+Das klappt nur, wenn ioBroker und OpenDTU im selben Netz sind. Steckt die OpenDTU in einem eigenen Netz (z. B. Gäste- oder IoT-Netz), die Instanz einfach wie oben beschrieben von Hand einrichten.
+
 ### Optionen
 
 | Option | Was sie bewirkt |
