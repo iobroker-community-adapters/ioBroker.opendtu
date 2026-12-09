@@ -66,7 +66,7 @@ class Opendtu extends utils.Adapter {
         this.config.webUIScheme = this.config.webUIScheme === 'https' ? 'https' : 'http';
         this.config.webUIPort = Number(this.config.webUIPort) || (this.config.webUIScheme === 'https' ? 443 : 80);
 
-        // @KI_HINWEIS: own axios instance instead of axios.defaults - in compact mode axios is shared with other adapters
+        // own axios instance instead of axios.defaults - in compact mode axios is shared with other adapters
         this.api = axios.create({
             baseURL: `${this.config.webUIScheme}://${server}:${this.config.webUIPort}/api`,
             timeout: HTTP_TIMEOUT,
@@ -312,7 +312,7 @@ class Opendtu extends utils.Adapter {
             const res = await this.api.get(`/${kind}/status`);
             await this.dataController.processCommandStatus(res.data);
             const field = `${kind}_set_status`;
-            // @KI_HINWEIS: OpenDTU resends a failed limit/power command in its next poll cycle (Hoymiles.cpp),
+            // OpenDTU resends a failed limit/power command in its next poll cycle (Hoymiles.cpp),
             // so 'Failure' is only an intermediate state - keep following it until 'Ok'.
             return Object.values(res.data || {}).some(x => x && (x[field] === 'Pending' || x[field] === 'Failure'));
         } catch (err) {
