@@ -90,6 +90,7 @@ In the folder `opendtu.0.<serial>.power_control` you can limit the power of an i
 - ⚠️ The **persistent** limits are saved in the inverter's memory, which only allows a limited number of writes. Change them **rarely**, e.g. once when setting up the system.
 - The limit currently applied is shown in `current_limit_relative` and `current_limit_absolute`. After setting an absolute limit it can take up to about 4 minutes until this value is updated.
 - `limit_set_status` shows whether the inverter accepted the last limit: `Pending` = sent, `Ok` = applied, `Failure` = not received yet (OpenDTU tries again by itself).
+- If a limit could not be set (e.g. invalid number, wrong password, OpenDTU not reachable), the object shows the limit currently applied again. The reason is in the ioBroker log. Limits written while the adapter was stopped are not sent afterwards.
 
 Example in a JavaScript script – limit the inverter to 300 W:
 
@@ -172,6 +173,7 @@ Please use [GitHub issues](https://github.com/iobroker-community-adapters/ioBrok
 ### **WORK IN PROGRESS**
 - (Schimi1983) README: how to let the Discovery adapter find the OpenDTU (mDNS) [#422]
 - (Schimi1983) Translations of the settings page moved to the short file format, obsolete workflow file removed (repository checker #413)
+- (Schimi1983) A limit that could not be set (e.g. invalid number, wrong password, OpenDTU not reachable) no longer stays unconfirmed: the object shows the limit currently applied again. The same applies to limits written while the adapter was stopped
 
 ### 4.1.1 (2026-11-04)
 - (GermanBluefox) Fixed: a limit of 0 % that was not set by the adapter (e.g. in the OpenDTU web UI or via MQTT) was not shown

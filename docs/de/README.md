@@ -81,6 +81,7 @@ Im Ordner `opendtu.0.<Seriennummer>.power_control` lässt sich die Leistung eine
 - ⚠️ Die **persistent**-Grenzen werden im Speicher des Wechselrichters abgelegt, der nur begrenzt oft beschrieben werden kann. Nur **selten** ändern, z. B. einmal bei der Einrichtung.
 - Die aktuell gültige Grenze steht in `current_limit_relative` und `current_limit_absolute`. Nach einer Grenze in Watt kann es bis zu etwa 4 Minuten dauern, bis dieser Wert aktualisiert ist.
 - `limit_set_status` zeigt, ob der Wechselrichter die letzte Grenze übernommen hat: `Pending` = gesendet, `Ok` = übernommen, `Failure` = noch nicht angekommen (die OpenDTU versucht es selbst erneut).
+- Konnte eine Grenze nicht gesetzt werden (z. B. ungültige Zahl, falsches Passwort, OpenDTU nicht erreichbar), zeigt das Objekt wieder die aktuell gültige Grenze. Der Grund steht im ioBroker-Log. Grenzen, die bei gestopptem Adapter geschrieben wurden, werden nicht nachträglich gesendet.
 
 Beispiel in einem JavaScript-Skript – Wechselrichter auf 300 W begrenzen:
 
