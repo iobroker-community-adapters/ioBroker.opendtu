@@ -61,8 +61,10 @@ Jeder Wechselrichter bekommt einen eigenen Ordner mit seiner Seriennummer (daneb
 | `opendtu.0.<Seriennummer>.dc.input_1.power` | Leistung des Solarmoduls an Eingang 1 (W) |
 | `opendtu.0.<Seriennummer>.temperature` | Temperatur des Wechselrichters (°C) |
 | `opendtu.0.<Seriennummer>.available` | Wechselrichter erreichbar – nachts `false` ist normal |
+| `opendtu.0.<Seriennummer>.unreach` | Wechselrichter nicht erreichbar (Gegenteil von `available`) – nachts `true` ist normal |
 | `opendtu.0.<Seriennummer>.producing` | Wechselrichter erzeugt Strom |
 | `opendtu.0.dtu.available` | die OpenDTU selbst ist erreichbar |
+| `opendtu.0.dtu.unreach` | die OpenDTU selbst ist nicht erreichbar |
 
 **Tipp für Energiestatistiken:** `yieldtotal` verwenden. Der Wert zählt nur hoch und wird von Neustarts nicht beeinflusst – ideal für Adapter wie *SourceAnalytix* oder eigene Diagramme.
 

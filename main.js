@@ -177,6 +177,9 @@ class Opendtu extends utils.Adapter {
         await this.setState('info.connection', connected, true);
         if (!connected) {
             await this.allAvailableToFalse();
+        } else if (this.dtuPollTimer) {
+            // Reconnected: do not show OpenDTU as unreachable until the next poll (at the start it is read anyway)
+            void this.getDTUData();
         }
     }
 
@@ -482,8 +485,11 @@ class Opendtu extends utils.Adapter {
     }
 
     async allAvailableToFalse() {
-        const ids = Object.keys(await this.getAdapterObjectsAsync()).filter(x => x.endsWith('.available'));
-        await Promise.all(ids.map(id => this.setStateChangedAsync(id, false, true)));
+        const ids = Object.keys(await this.getAdapterObjectsAsync());
+        await Promise.all([
+            ...ids.filter(x => x.endsWith('.available')).map(id => this.setStateChangedAsync(id, false, true)),
+            ...ids.filter(x => x.endsWith('.unreach')).map(id => this.setStateChangedAsync(id, true, true)),
+        ]);
     }
 }
 

@@ -25,6 +25,14 @@ class FakeAdapter {
         this.states[this.fullId(id)] = { val, ack: !!ack, ts: Date.now() };
     }
 
+    async setStateChangedAsync(id, val, ack) {
+        await this.setState(id, val, ack);
+    }
+
+    async getAdapterObjectsAsync() {
+        return this.objects;
+    }
+
     async getStateAsync(id) {
         return this.states[this.fullId(id)] || null;
     }
@@ -149,5 +157,37 @@ describe('Limit commands', () => {
         assert.deepEqual(result(adapter, 'limit_persistent_absolute'), { val: 600, ack: true });
         assert.deepEqual(result(adapter, 'limit_set_status'), { val: 'Ok', ack: false });
         assert.equal(requests, 0);
+    });
+});
+
+describe('Connection to OpenDTU', () => {
+    it('marks everything as not reachable when it is lost and reads the OpenDTU again when it is back', async () => {
+        /** @type {any} */
+        const adapter = createAdapter({});
+        let reads = 0;
+        adapter.getDTUData = async () => {
+            reads++;
+        };
+        for (const id of ['dtu.available', 'dtu.unreach', '111.available', '111.unreach', '111.name']) {
+            adapter.objects[`opendtu.0.${id}`] = { type: 'state' };
+        }
+
+        // first connection: onReady reads the OpenDTU itself
+        await adapter.onConnectionChange(true);
+        assert.equal(reads, 0);
+
+        adapter.dtuPollTimer = {};
+        await adapter.onConnectionChange(false);
+        const values = Object.fromEntries(Object.entries(adapter.states).map(([id, state]) => [id, state.val]));
+        assert.deepEqual(values, {
+            'opendtu.0.info.connection': false,
+            'opendtu.0.dtu.available': false,
+            'opendtu.0.111.available': false,
+            'opendtu.0.dtu.unreach': true,
+            'opendtu.0.111.unreach': true,
+        });
+        assert.equal(reads, 0);
+        await adapter.onConnectionChange(true);
+        assert.equal(reads, 1);
     });
 });

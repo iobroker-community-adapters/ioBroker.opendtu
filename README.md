@@ -70,8 +70,10 @@ Each inverter gets its own folder named after its serial number (the name you ga
 | `opendtu.0.<serial>.dc.input_1.power` | power of the solar panel at input 1 (W) |
 | `opendtu.0.<serial>.temperature` | temperature of the inverter (°C) |
 | `opendtu.0.<serial>.available` | inverter reachable – `false` at night is normal |
+| `opendtu.0.<serial>.unreach` | inverter not reachable (the opposite of `available`) – `true` at night is normal |
 | `opendtu.0.<serial>.producing` | inverter is producing power |
 | `opendtu.0.dtu.available` | OpenDTU itself is reachable |
+| `opendtu.0.dtu.unreach` | OpenDTU itself is not reachable |
 
 **Tip for energy statistics:** use `yieldtotal`. It only counts up and is not affected by restarts – ideal for adapters like *SourceAnalytix* or for your own charts.
 
@@ -174,6 +176,7 @@ Please use [GitHub issues](https://github.com/iobroker-community-adapters/ioBrok
 - (Schimi1983) README: how to let the Discovery adapter find the OpenDTU (mDNS) [#422]
 - (Schimi1983) Translations of the settings page moved to the short file format, obsolete workflow file removed (repository checker #413)
 - (Schimi1983) A limit that could not be set (e.g. invalid number, wrong password, OpenDTU not reachable) no longer stays unconfirmed: the object shows the limit currently applied again. The same applies to limits written while the adapter was stopped
+- (Schimi1983) New states `unreach` for each inverter and for the OpenDTU (the opposite of `available`), so that ioBroker recognizes them as not reachable [#430]
 
 ### 4.1.1 (2026-11-04)
 - (GermanBluefox) Fixed: a limit of 0 % that was not set by the adapter (e.g. in the OpenDTU web UI or via MQTT) was not shown
