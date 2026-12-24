@@ -180,6 +180,7 @@ Please use [GitHub issues](https://github.com/iobroker-community-adapters/ioBrok
 - (Schimi1983) Fixed: "Keep my own names of the objects" did not work for the folders of the inverters, inputs and phases
 - (Schimi1983) Fixed: after an adapter start `total.yieldtotal` and `total.yieldday` were too low until all inverters answered, if a serial number contains letters
 - (Schimi1983) Fixed: an address with port like `192.168.1.10:8080` did not work and caused an error in the log every minute
+- (Schimi1983) Role of `maxtemperature` corrected to `value.temperature.max`, so it is no longer mistaken for the current temperature
 
 ### 4.1.1 (2026-11-04)
 - (GermanBluefox) Fixed: a limit of 0 % that was not set by the adapter (e.g. in the OpenDTU web UI or via MQTT) was not shown
