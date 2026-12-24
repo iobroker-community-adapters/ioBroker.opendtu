@@ -214,7 +214,7 @@ describe('Connection to OpenDTU', () => {
 });
 
 describe('Start and stop', () => {
-    it('accepts an address with port and leaves nothing running if it is stopped while OpenDTU does not answer', async () => {
+    it('settles old limits, accepts an address with port and leaves nothing running if stopped too early', async () => {
         const waiting = [];
         /** @type {(value?: any) => void} */
         let bothRequested = () => {};
@@ -235,10 +235,13 @@ describe('Start and stop', () => {
         /** @type {any} */
         const adapter = createAdapter({});
         adapter.config = { webUIServer: `http://127.0.0.1:${address.port}/`, webUIPort: 80, webUIScheme: 'http' };
+        adapter.states[`${CONTROL}.limit_nonpersistent_absolute`] = { val: 55, ack: false, ts: 1 };
         const ready = adapter.onReady();
         // network and system status: the port of the address was used
         await requested;
         assert.deepEqual(adapter.subscriptions, ['*.power_control.*']);
+        // left over from the last run, the current limit is not known yet
+        assert.deepEqual(result(adapter, 'limit_nonpersistent_absolute'), { val: null, ack: true });
 
         await new Promise(resolve => adapter.onUnload(resolve));
         waiting.forEach(res => res.writeHead(200, { 'Content-Type': 'application/json' }).end('{}'));
