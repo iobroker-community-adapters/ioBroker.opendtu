@@ -1,6 +1,7 @@
 'use strict';
 /* global describe, it */
 const assert = require('node:assert/strict');
+const http = require('node:http');
 
 /** Replaces the adapter class of js-controller: objects and states are kept in memory. */
 class FakeAdapter {
@@ -44,6 +45,26 @@ class FakeAdapter {
 
     async subscribeStatesAsync(pattern) {
         this.subscriptions.push(pattern);
+    }
+
+    async getForeignObjectAsync() {
+        return null;
+    }
+
+    setTimeout(callback, ms) {
+        return setTimeout(callback, ms);
+    }
+
+    clearTimeout(timer) {
+        clearTimeout(timer);
+    }
+
+    setInterval(callback, ms) {
+        return setInterval(callback, ms);
+    }
+
+    clearInterval(timer) {
+        clearInterval(timer);
     }
 
     fullId(id) {
@@ -189,5 +210,42 @@ describe('Connection to OpenDTU', () => {
         assert.equal(reads, 0);
         await adapter.onConnectionChange(true);
         assert.equal(reads, 1);
+    });
+});
+
+describe('Start and stop', () => {
+    it('accepts an address with port and leaves nothing running if it is stopped while OpenDTU does not answer', async () => {
+        const waiting = [];
+        /** @type {(value?: any) => void} */
+        let bothRequested = () => {};
+        const requested = new Promise(resolve => (bothRequested = resolve));
+        const server = http.createServer((req, res) => {
+            if (req.url === '/livedata') {
+                res.writeHead(404).end();
+                return;
+            }
+            waiting.push(res);
+            if (waiting.length === 2) {
+                bothRequested();
+            }
+        });
+        await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(undefined)));
+        const address = /** @type {import('node:net').AddressInfo} */ (server.address());
+
+        /** @type {any} */
+        const adapter = createAdapter({});
+        adapter.config = { webUIServer: `http://127.0.0.1:${address.port}/`, webUIPort: 80, webUIScheme: 'http' };
+        const ready = adapter.onReady();
+        // network and system status: the port of the address was used
+        await requested;
+        assert.deepEqual(adapter.subscriptions, ['*.power_control.*']);
+
+        await new Promise(resolve => adapter.onUnload(resolve));
+        waiting.forEach(res => res.writeHead(200, { 'Content-Type': 'application/json' }).end('{}'));
+        await ready;
+        assert.equal(adapter.yieldTotalJob, null);
+        assert.equal(adapter.dtuPollTimer, null);
+        server.closeAllConnections();
+        await new Promise(resolve => server.close(resolve));
     });
 });

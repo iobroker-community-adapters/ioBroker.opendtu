@@ -54,13 +54,19 @@ class Opendtu extends utils.Adapter {
         await this.setState('info.connection', false, true);
 
         // Accept input like "http://192.168.1.10/" in the address field
-        const server = String(this.config.webUIServer || '')
+        let server = String(this.config.webUIServer || '')
             .trim()
             .replace(/^[a-z]+:\/\//i, '')
             .replace(/\/.*$/, '');
         if (!server) {
             this.log.warn('Please enter the address of your OpenDTU in the adapter settings.');
             return;
+        }
+        // "192.168.1.10:8080": the port in the address wins over the port field
+        const withPort = /^(\[[^\]]+\]|[^:]+):(\d+)$/.exec(server);
+        if (withPort) {
+            server = withPort[1];
+            this.config.webUIPort = Number(withPort[2]);
         }
         this.config.webUIServer = server;
         this.config.webUIScheme = this.config.webUIScheme === 'https' ? 'https' : 'http';
@@ -88,9 +94,16 @@ class Opendtu extends utils.Adapter {
         // Before connecting: a command written while OpenDTU is still offline must be answered, too
         await this.subscribeStatesAsync('*.power_control.*');
         await this.rejectOldLimits();
+        // Stopped meanwhile: open nothing that nobody closes any more (in compact mode the process keeps running)
+        if (this.unloading) {
+            return;
+        }
         this.websocketController.connect();
 
         await this.getDTUData();
+        if (this.unloading) {
+            return;
+        }
         this.dtuPollTimer = this.setInterval(() => this.getDTUData(), DTU_POLL_INTERVAL);
         this.eventLogTimer = this.setInterval(() => this.refreshFullEventLogs(), EVENT_LOG_FULL_INTERVAL);
         this.yieldTotalJob = schedule.scheduleJob('0 1 0 * * *', () => this.rewriteYieldTotal());

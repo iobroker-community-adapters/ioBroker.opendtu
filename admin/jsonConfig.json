@@ -91,7 +91,7 @@
 			"xl": 2
 		},
 		"webUIPort": {
-			"type": "port",
+			"type": "number",
 			"label": "webUIPort",
 			"help": "webUIPortHelp",
 			"expertMode": true,
