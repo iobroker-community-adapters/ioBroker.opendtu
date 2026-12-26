@@ -172,7 +172,7 @@ Please use [GitHub issues](https://github.com/iobroker-community-adapters/ioBrok
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.2.0 (2026-12-26)
 - (Schimi1983) README: how to let the Discovery adapter find the OpenDTU (mDNS) [#422]
 - (Schimi1983) Translations of the settings page moved to the short file format, obsolete workflow file removed (repository checker #413)
 - (Schimi1983) A limit that could not be set (e.g. invalid number, wrong password, OpenDTU not reachable) no longer stays unconfirmed: the object shows the limit currently applied again. The same applies to limits written while the adapter was stopped
@@ -221,10 +221,6 @@ Please use [GitHub issues](https://github.com/iobroker-community-adapters/ioBrok
 - (mattreim) Variable polling interval has been removed and polling intervals hev been increased.
 - (mattreim) Description has been translated into supported languages.
 - (mattreim) Admin-UI has been adapted for some display sizes.
-- (mcm1957) Dependencies have been updated.
-
-### 3.0.1 (2024-10-26)
-- (simatec) Admin-UI has been adapted for small displays.
 - (mcm1957) Dependencies have been updated.
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
