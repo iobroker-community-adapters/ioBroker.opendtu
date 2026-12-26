@@ -11,6 +11,8 @@
 		"checkJs": true,
 		// This is necessary for the automatic typing of the adapter config
 		"resolveJsonModule": true,
+		// @tsconfig/node22 only allows the types of node, the tests also need describe/it
+		"types": ["node", "mocha"],
 		// If you want to disable the stricter type checks (not recommended), uncomment the following line
 		// "strict": false,
 		// And enable some of those features for more fine-grained control

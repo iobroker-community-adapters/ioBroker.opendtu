@@ -54,13 +54,19 @@ class Opendtu extends utils.Adapter {
         await this.setState('info.connection', false, true);
 
         // Accept input like "http://192.168.1.10/" in the address field
-        const server = String(this.config.webUIServer || '')
+        let server = String(this.config.webUIServer || '')
             .trim()
             .replace(/^[a-z]+:\/\//i, '')
             .replace(/\/.*$/, '');
         if (!server) {
             this.log.warn('Please enter the address of your OpenDTU in the adapter settings.');
             return;
+        }
+        // "192.168.1.10:8080": the port in the address wins over the port field
+        const withPort = /^(\[[^\]]+\]|[^:]+):(\d+)$/.exec(server);
+        if (withPort) {
+            server = withPort[1];
+            this.config.webUIPort = Number(withPort[2]);
         }
         this.config.webUIServer = server;
         this.config.webUIScheme = this.config.webUIScheme === 'https' ? 'https' : 'http';
@@ -84,9 +90,20 @@ class Opendtu extends utils.Adapter {
             onMessage: data => this.queueMessage(data),
             onConnectionChange: connected => this.onConnectionChange(connected),
         });
+
+        // Before connecting: a command written while OpenDTU is still offline must be answered, too
+        await this.subscribeStatesAsync('*.power_control.*');
+        await this.rejectOldLimits();
+        // Stopped meanwhile: open nothing that nobody closes any more (in compact mode the process keeps running)
+        if (this.unloading) {
+            return;
+        }
         this.websocketController.connect();
 
         await this.getDTUData();
+        if (this.unloading) {
+            return;
+        }
         this.dtuPollTimer = this.setInterval(() => this.getDTUData(), DTU_POLL_INTERVAL);
         this.eventLogTimer = this.setInterval(() => this.refreshFullEventLogs(), EVENT_LOG_FULL_INTERVAL);
         this.yieldTotalJob = schedule.scheduleJob('0 1 0 * * *', () => this.rewriteYieldTotal());
@@ -118,10 +135,51 @@ class Opendtu extends utils.Adapter {
             return;
         }
 
-        // Confirm the command only if OpenDTU accepted it
         if (ok) {
-            await this.setState(id, state.val, true);
+            // A limit may come as text ("300"), the state is a number
+            await this.setState(id, stateID in LIMIT_TYPES ? Number(state.val) : state.val, true);
             void this.pollCommandStatus(stateID in LIMIT_TYPES ? 'limit' : 'power');
+        } else if (stateID in LIMIT_TYPES) {
+            await this.rejectLimit(id, state);
+        }
+    }
+
+    /**
+     * Confirms a limit command that was not carried out with the limit currently applied. Otherwise the object
+     * shows a limit that was never set, and the command stays open forever.
+     *
+     * @param id ID of the limit state
+     * @param command state written by the user
+     */
+    async rejectLimit(id, command) {
+        if (this.unloading) {
+            return; // done at the next start, see rejectOldLimits
+        }
+        // The answer of OpenDTU can take up to 10 s: a newer command to the same state is answered on its own
+        const last = await this.getStateAsync(id);
+        if (!last || last.ack || last.ts !== command.ts) {
+            return;
+        }
+        const current = await this.getStateAsync(id.replace(/limit_[a-z]+_([a-z]+)$/, 'current_limit_$1'));
+        // -1 W: OpenDTU does not know the maximum power of the inverter yet
+        const known = current && typeof current.val === 'number' && current.val >= 0;
+        await this.setState(id, known ? current.val : null, true);
+    }
+
+    /**
+     * Confirms limits that were written while the adapter was not running. They are not sent afterwards, because
+     * an old limit may no longer fit the current situation.
+     */
+    async rejectOldLimits() {
+        const states = await this.getStatesAsync('*.power_control.limit_*');
+        for (const [id, state] of Object.entries(states)) {
+            const [, , serial, , stateID] = id.split('.');
+            if (state && !state.ack && stateID in LIMIT_TYPES) {
+                this.log.info(
+                    `Limit ${state.val} for inverter ${serial} was not set before the adapter was started - please set it again if it is still needed.`,
+                );
+                await this.rejectLimit(id, state);
+            }
         }
     }
 
@@ -132,6 +190,9 @@ class Opendtu extends utils.Adapter {
         await this.setState('info.connection', connected, true);
         if (!connected) {
             await this.allAvailableToFalse();
+        } else if (this.dtuPollTimer) {
+            // Reconnected: do not show OpenDTU as unreachable until the next poll (at the start it is read anyway)
+            void this.getDTUData();
         }
     }
 
@@ -437,8 +498,11 @@ class Opendtu extends utils.Adapter {
     }
 
     async allAvailableToFalse() {
-        const ids = Object.keys(await this.getAdapterObjectsAsync()).filter(x => x.endsWith('.available'));
-        await Promise.all(ids.map(id => this.setStateChangedAsync(id, false, true)));
+        const ids = Object.keys(await this.getAdapterObjectsAsync());
+        await Promise.all([
+            ...ids.filter(x => x.endsWith('.available')).map(id => this.setStateChangedAsync(id, false, true)),
+            ...ids.filter(x => x.endsWith('.unreach')).map(id => this.setStateChangedAsync(id, true, true)),
+        ]);
     }
 }
 

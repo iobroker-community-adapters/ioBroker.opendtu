@@ -125,6 +125,10 @@
     "enabled": true,
     "extIcon": "https://raw.githubusercontent.com/iobroker-community-adapters/ioBroker.opendtu/main/admin/opendtu.png",
     "readme": "https://github.com/iobroker-community-adapters/ioBroker.opendtu/blob/main/README.md",
+    "docs": {
+      "en": "README.md",
+      "de": "docs/de/README.md"
+    },
     "loglevel": "info",
     "mode": "daemon",
     "tier": 2,
