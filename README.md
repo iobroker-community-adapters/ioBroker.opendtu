@@ -168,6 +168,9 @@ This adapter would not have been possible without the great work of @o0Shojo0o (
 Please use [GitHub issues](https://github.com/iobroker-community-adapters/ioBroker.opendtu/issues). It helps a lot if you set the adapter to log level *debug* (Instances → expert mode → column *log level*) and attach the log file from the ioBroker `log` directory – **not** from the admin, which cuts long lines.
 
 ## Changelog
+
+### **WORK IN PROGRESS**
+- (copilot) Adapter requires node.js >= 22.22.2 now
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
