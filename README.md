@@ -232,7 +232,7 @@ Please use [GitHub issues](https://github.com/iobroker-community-adapters/ioBrok
 MIT License
 
 
-Copyright (c) 2026 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
+Copyright (c) 2026-2027 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
 Copyright (c) 2024 ioBroker Community Developers <iobroker-community-adapters@gmx.de>  
 Copyright (c) 2024 Dennis Rathjen <dennis.rathjen@outlook.de>
 
