@@ -4,7 +4,7 @@
     "howtoText": "1. Inserisci l'indirizzo del tuo OpenDTU – lo stesso che apri nel browser (es. 192.168.1.50).\n2. Inserisci la password dell'interfaccia web di OpenDTU. Serve per limitare la potenza e, se in OpenDTU l'accesso in sola lettura è disattivato, anche per leggere i valori.\n3. Salva. Dopo pochi secondi i valori compaiono in Oggetti → opendtu.0.",
     "howtoTitle": "Come iniziare",
     "optionsHeader": "Opzioni",
-    "password": "Password",
+    "password": "Parola d'ordine",
     "passwordHelp": "Stessa password dell'interfaccia web di OpenDTU (utente admin)",
     "protectNames": "Mantieni i miei nomi degli oggetti",
     "protectNamesHelp": "Attiva se hai rinominato oggetti in ioBroker. L'adattatore non sovrascrive più i nomi.",
